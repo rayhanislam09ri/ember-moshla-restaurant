@@ -300,3 +300,9 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
 .fav-btn:hover{transform:scale(1.12);border-color:var(--ember)}
 .fav-btn.on{background:rgba(179,64,30,.25);border-color:var(--ember)}
 .dish-top{padding-right:2.6rem}
+
+/* promo code row in cart */
+.promo-row{display:flex;gap:.6rem}
+.promo-row input{text-transform:uppercase}
+.promo-row .btn{padding:.6rem 1.3rem;white-space:nowrap}
+.totals #discountRow b{color:var(--ok)}

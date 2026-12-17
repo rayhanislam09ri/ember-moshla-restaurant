@@ -219,8 +219,14 @@
     <label>Your name<input name="name" required placeholder="Name for the order"></label>
     <label>Mobile number<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label>Delivery address<textarea name="address" rows="2" required placeholder="House, road, area"></textarea></label>
+    <div class="promo-row">
+      <input id="promoInput" placeholder="Promo code (try EMBER10)" aria-label="Promo code" autocomplete="off">
+      <button class="btn btn-line" id="promoApply" type="button">Apply</button>
+    </div>
+    <p class="form-msg" id="promoMsg" role="status"></p>
     <div class="totals">
       <p><span>Subtotal</span><b id="subTotal">৳0</b></p>
+      <p id="discountRow" hidden><span>Promo discount</span><b id="discountTotal">−৳0</b></p>
       <p><span>Delivery</span><b id="deliveryFee">৳0</b></p>
       <p class="grand"><span>Total (cash on delivery)</span><b id="grandTotal">৳0</b></p>
     </div>

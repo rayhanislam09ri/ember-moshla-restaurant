@@ -84,6 +84,13 @@ function seed() {
 }
 seed();
 
+/* promo codes: percent off (capped) or flat off over a minimum subtotal */
+const PROMOS = {
+  EMBER10: { label: "10% off (up to ৳200)", off: sub => Math.min(200, Math.round(sub * 0.10)) },
+  KACCHI50: { label: "৳50 off orders over ৳500", min: 500, off: () => 50 },
+  FREEDEL: { label: "Free delivery", freeDelivery: true, off: () => 0 },
+};
+
 const getMenu = () => store.get("menu", DEFAULT_MENU);
 const getSettings = () => ({ ...DEFAULT_SETTINGS, ...store.get("settings", {}) });
 
@@ -223,6 +230,7 @@ function initSite() {
 
   /* ----- cart / order ----- */
   const cart = new Map(); // id -> qty
+  let appliedPromo = null; // key of PROMOS
   const drawer = $("#drawer"), scrim = $("#scrim");
   const openDrawer = () => { drawer.classList.add("open"); scrim.hidden = false; };
   const closeDrawer = () => { drawer.classList.remove("open"); scrim.hidden = true; };
@@ -252,26 +260,46 @@ function initSite() {
       </div>`).join("")
       : `<p class="muted">Your order is empty. Add something tasty from the menu.</p>`;
     const subtotal = lines.reduce((s, l) => s + l.item.price * l.qty, 0);
-    const fee = subtotal === 0 || subtotal >= settings.freeOver ? 0 : settings.deliveryFee;
+    const promo = appliedPromo ? PROMOS[appliedPromo] : null;
+    const discount = promo && subtotal >= (promo.min || 0) ? promo.off(subtotal) : 0;
+    const fee = subtotal === 0 || subtotal >= settings.freeOver || promo?.freeDelivery
+      ? 0 : settings.deliveryFee;
     $("#subTotal").textContent = taka(subtotal);
+    $("#discountRow").hidden = discount === 0;
+    $("#discountTotal").textContent = "−" + taka(discount);
     $("#deliveryFee").textContent = subtotal && fee === 0 ? "FREE" : taka(fee);
-    $("#grandTotal").textContent = taka(subtotal + fee);
+    $("#grandTotal").textContent = taka(subtotal - discount + fee);
     $$("[data-inc]").forEach(b => b.onclick = () => { cart.set(b.dataset.inc, cart.get(b.dataset.inc) + 1); renderCart(); });
     $$("[data-dec]").forEach(b => b.onclick = () => {
       const q = cart.get(b.dataset.dec) - 1;
       q <= 0 ? cart.delete(b.dataset.dec) : cart.set(b.dataset.dec, q);
       renderCart();
     });
-    return { lines, subtotal, fee };
+    return { lines, subtotal, fee, discount };
   }
   renderCart();
+
+  $("#promoApply").addEventListener("click", () => {
+    const code = $("#promoInput").value.trim().toUpperCase(), msg = $("#promoMsg");
+    const { subtotal } = renderCart();
+    if (!code) { msg.textContent = "Write a promo code first."; msg.className = "form-msg err"; return; }
+    if (!PROMOS[code]) {
+      appliedPromo = null; renderCart();
+      msg.textContent = "That code is not valid. Try EMBER10."; msg.className = "form-msg err"; return;
+    }
+    if (subtotal < (PROMOS[code].min || 0)) {
+      msg.textContent = `${code} needs a subtotal of at least ${taka(PROMOS[code].min)}.`; msg.className = "form-msg err"; return;
+    }
+    appliedPromo = code; renderCart();
+    msg.textContent = `✅ ${code} applied — ${PROMOS[code].label}.`; msg.className = "form-msg ok";
+  });
 
   const validPhone = p => /^01[3-9]\d{8}$/.test(p.replace(/[\s-]/g, ""));
 
   $("#checkoutForm").addEventListener("submit", e => {
     e.preventDefault();
     const f = new FormData(e.target), msg = $("#checkoutMsg");
-    const { lines, subtotal, fee } = renderCart();
+    const { lines, subtotal, fee, discount } = renderCart();
     const fail = t => { msg.textContent = t; msg.className = "form-msg err"; };
     if (!lines.length) return fail("Add at least one item first.");
     if (!String(f.get("name")).trim()) return fail("Please write your name.");
@@ -281,11 +309,13 @@ function initSite() {
       id: uid("ORD"), name: f.get("name").trim(), phone: f.get("phone").trim(),
       address: f.get("address").trim(),
       items: lines.map(l => ({ name: l.item.name, qty: l.qty, price: l.item.price })),
-      total: subtotal + fee, status: "New",
+      total: subtotal - discount + fee, status: "New",
+      promo: appliedPromo || "", discount,
       at: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
     };
     const orders = store.get("orders", []); orders.unshift(order); store.set("orders", orders);
-    cart.clear(); renderCart(); e.target.reset();
+    cart.clear(); appliedPromo = null; $("#promoInput").value = ""; $("#promoMsg").textContent = "";
+    renderCart(); e.target.reset();
     msg.textContent = `✅ Order ${order.id} placed! Total ${taka(order.total)} (cash on delivery). We will call ${order.phone} to confirm.`;
     msg.className = "form-msg ok";
     toast("Order placed — thank you! 🎉");
