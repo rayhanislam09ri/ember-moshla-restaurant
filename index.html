@@ -244,6 +244,26 @@
   </form>
 </section>
 
+<!-- DISH DETAIL MODAL -->
+<div class="modal-scrim" id="dishModal" hidden>
+  <div class="dish-modal" role="dialog" aria-modal="true" aria-labelledby="dishModalName">
+    <button class="icon-btn modal-close" id="dishModalClose" aria-label="Close dish details">✕</button>
+    <div class="dish-modal-emoji" id="dishModalEmoji">🍛</div>
+    <p class="kicker" id="dishModalCat"></p>
+    <h3 id="dishModalName"></h3>
+    <div class="dish-badges" id="dishModalBadges"></div>
+    <p class="dish-modal-desc" id="dishModalDesc"></p>
+    <div class="dish-modal-foot">
+      <span class="dish-price" id="dishModalPrice"></span>
+      <div class="qty">
+        <button id="dishModalDec" aria-label="One less">−</button><b id="dishModalQty">1</b>
+        <button id="dishModalInc" aria-label="One more">+</button>
+      </div>
+    </div>
+    <button class="btn btn-fire wide" id="dishModalAdd">Add to order</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/app.js"></script>

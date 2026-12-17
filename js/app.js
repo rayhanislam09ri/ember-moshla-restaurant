@@ -154,14 +154,52 @@ function initSite() {
         <p>${esc(m.desc)}</p>
         <div class="dish-foot">
           <span class="dish-price">${m.oldPrice > m.price ? `<s>${taka(m.oldPrice)}</s>` : ""}${taka(m.price)}</span>
-          <button class="add-btn" data-add="${esc(m.id)}" ${m.available ? "" : "disabled"}>
-            ${m.available ? "Add +" : "Sold out"}</button>
+          <span class="dish-actions">
+            <button class="details-btn" data-details="${esc(m.id)}">Details</button>
+            <button class="add-btn" data-add="${esc(m.id)}" ${m.available ? "" : "disabled"}>
+              ${m.available ? "Add +" : "Sold out"}</button>
+          </span>
         </div>
       </article>`).join("");
     $("#menuEmpty").hidden = list.length > 0;
     $$("[data-add]").forEach(b => b.addEventListener("click", () => addToCart(b.dataset.add)));
+    $$("[data-details]").forEach(b => b.addEventListener("click", () => openDishModal(b.dataset.details)));
   }
   renderMenu();
+
+  /* ----- dish detail modal ----- */
+  let modalDish = null, modalQty = 1;
+  function openDishModal(id) {
+    modalDish = menu.find(m => m.id === id);
+    if (!modalDish) return;
+    modalQty = 1;
+    $("#dishModalEmoji").textContent = modalDish.emoji || "🍽️";
+    $("#dishModalCat").textContent = modalDish.cat + (modalDish.tag ? " · " + modalDish.tag : "");
+    $("#dishModalName").textContent = modalDish.name;
+    $("#dishModalBadges").innerHTML =
+      (isSpicy(modalDish) ? '<span class="dish-badge spicy">🌶️ Spicy</span>' : "") +
+      (isVeg(modalDish) ? '<span class="dish-badge veg">🥦 Vegetarian</span>' : "");
+    $("#dishModalDesc").textContent = modalDish.desc;
+    $("#dishModalQty").textContent = modalQty;
+    $("#dishModalPrice").innerHTML =
+      (modalDish.oldPrice > modalDish.price ? `<s>${taka(modalDish.oldPrice)}</s>` : "") + taka(modalDish.price);
+    const addBtn = $("#dishModalAdd");
+    addBtn.disabled = !modalDish.available;
+    addBtn.textContent = modalDish.available ? "Add to order" : "Sold out right now";
+    $("#dishModal").hidden = false;
+    $("#dishModalClose").focus();
+  }
+  const closeDishModal = () => { $("#dishModal").hidden = true; };
+  $("#dishModalClose").addEventListener("click", closeDishModal);
+  $("#dishModal").addEventListener("click", e => { if (e.target.id === "dishModal") closeDishModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDishModal(); });
+  $("#dishModalInc").addEventListener("click", () => { modalQty = Math.min(20, modalQty + 1); $("#dishModalQty").textContent = modalQty; });
+  $("#dishModalDec").addEventListener("click", () => { modalQty = Math.max(1, modalQty - 1); $("#dishModalQty").textContent = modalQty; });
+  $("#dishModalAdd").addEventListener("click", () => {
+    if (!modalDish || !modalDish.available) return;
+    for (let i = 0; i < modalQty; i++) addToCart(modalDish.id);
+    closeDishModal();
+  });
 
   /* ----- cart / order ----- */
   const cart = new Map(); // id -> qty

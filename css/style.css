@@ -278,3 +278,18 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
 .dish-badge{font-size:.7rem;font-weight:800;letter-spacing:.04em;padding:.15rem .6rem;border-radius:999px;border:1px solid}
 .dish-badge.spicy{color:#ff9d7a;border-color:rgba(226,109,90,.65);background:rgba(179,64,30,.16)}
 .dish-badge.veg{color:#a8d08d;border-color:rgba(127,176,105,.65);background:rgba(127,176,105,.13)}
+
+/* dish detail modal */
+.modal-scrim{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.68);display:grid;place-items:center;padding:1rem}
+.modal-scrim[hidden]{display:none}
+.dish-modal{position:relative;background:var(--coal-2);border:1px solid var(--line);border-radius:24px;
+  padding:2rem;width:min(440px,100%);display:grid;gap:.7rem;box-shadow:var(--shadow);animation:pop .25s ease}
+.modal-close{position:absolute;top:1rem;right:1rem}
+.dish-modal-emoji{font-size:4rem;line-height:1}
+.dish-modal h3{font-family:var(--serif);font-size:1.7rem}
+.dish-modal-desc{color:var(--cream-dim)}
+.dish-modal-foot{display:flex;justify-content:space-between;align-items:center;margin:.4rem 0 .6rem}
+.details-btn{background:none;border:1px solid var(--line);color:var(--cream-dim);border-radius:999px;
+  padding:.5rem 1rem;font-weight:700}
+.details-btn:hover{border-color:var(--copper);color:var(--copper-hot)}
+.dish-actions{display:flex;gap:.5rem;align-items:center}
