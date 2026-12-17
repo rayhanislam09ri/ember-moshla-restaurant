@@ -89,6 +89,18 @@
   <!-- ORDERS -->
   <section class="admin-panel" id="panel-orders" hidden>
     <h2>Orders</h2>
+    <div class="admin-tools">
+      <label class="search-box">🔍 <input type="search" id="orderSearch" aria-label="Search orders"
+        placeholder="Search order id, name, phone, item…"></label>
+      <label class="sort-box">Status
+        <select id="orderStatusFilter" aria-label="Filter orders by status">
+          <option value="All">All statuses</option>
+          <option>New</option><option>Preparing</option><option>On the way</option>
+          <option>Delivered</option><option>Cancelled</option>
+        </select>
+      </label>
+      <span class="muted" id="orderCount"></span>
+    </div>
     <div class="table-wrap">
       <table id="ordersTable">
         <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>

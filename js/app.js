@@ -637,17 +637,27 @@ function initAdmin() {
     `<select class="status-select" data-status="${kind}:${esc(id)}">` +
     options.map(o => `<option${o === current ? " selected" : ""}>${o}</option>`).join("") + "</select>";
 
+  let orderQuery = "", orderStatus = "All";
+  $("#orderSearch").addEventListener("input", e => { orderQuery = e.target.value.trim().toLowerCase(); renderOrders(); });
+  $("#orderStatusFilter").addEventListener("change", e => { orderStatus = e.target.value; renderOrders(); });
+
   function renderOrders() {
-    const orders = store.get("orders", []);
+    const all = store.get("orders", []);
+    const orders = all.filter(o =>
+      (orderStatus === "All" || o.status === orderStatus) &&
+      (!orderQuery || (o.id + " " + o.name + " " + o.phone + " " + o.address + " " +
+        o.items.map(i => i.name).join(" ")).toLowerCase().includes(orderQuery)));
+    $("#orderCount").textContent = `Showing ${orders.length} of ${all.length} orders`;
     $("#ordersTable tbody").innerHTML = orders.map(o => `
       <tr>
         <td><strong>${esc(o.id)}</strong><small>${esc(o.at || "")}</small></td>
-        <td>${esc(o.name)}<small>${esc(o.phone)} · ${esc(o.address)}</small></td>
+        <td>${esc(o.name)}<small>${esc(o.phone)} · ${esc(o.address)}</small>
+          ${o.slot ? `<small>🕚 ${esc(o.slot)}</small>` : ""}${o.note ? `<small>📝 ${esc(o.note)}</small>` : ""}</td>
         <td>${o.items.map(i => `${esc(i.name)} × ${i.qty}`).join("<br>")}</td>
-        <td><b>${taka(o.total)}</b></td>
+        <td><b>${taka(o.total)}</b>${o.promo ? `<small>🎁 ${esc(o.promo)} (−${taka(o.discount || 0)})</small>` : ""}</td>
         <td>${statusSelect("orders", o.id, o.status, ["New", "Preparing", "On the way", "Delivered", "Cancelled"])}</td>
         <td><button class="mini-btn danger" data-remove="orders:${esc(o.id)}">Delete</button></td>
-      </tr>`).join("") || `<tr><td colspan="6">No orders yet.</td></tr>`;
+      </tr>`).join("") || `<tr><td colspan="6">${all.length ? "No orders match that search/filter." : "No orders yet."}</td></tr>`;
     bindRowActions();
   }
   function renderReservations() {
