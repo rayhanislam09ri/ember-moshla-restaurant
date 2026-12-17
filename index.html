@@ -35,6 +35,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23161210'/><text x='50' y='72' font-size='58' text-anchor='middle'>🔥</text></svg>">
 </head>
 <body>
+<a class="skip-link" href="#menu">Skip to menu</a>
 
 <div class="announce" id="announceBar">Free delivery inside Savar on orders over ৳800</div>
 
@@ -49,11 +50,11 @@
   </nav>
   <div class="head-actions">
     <button class="cart-btn" id="cartBtn" aria-label="Open your order">🧺 Order <span class="cart-count" id="cartCount">0</span></button>
-    <button class="nav-toggle" id="navToggle" aria-label="Open menu">☰</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
   </div>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
 
   <!-- HERO -->
   <section class="hero">
@@ -89,7 +90,7 @@
     </div>
 
     <div class="menu-tools">
-      <label class="search-box">🔍 <input type="search" id="menuSearch" placeholder="Search biryani, kebab, borhani…"></label>
+      <label class="search-box">🔍 <input type="search" id="menuSearch" aria-label="Search the menu" placeholder="Search biryani, kebab, borhani…"></label>
       <div class="chip-row" id="chipRow" role="tablist" aria-label="Menu categories"></div>
     </div>
 

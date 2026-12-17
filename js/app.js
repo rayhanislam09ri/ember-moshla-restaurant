@@ -102,7 +102,10 @@ function initSite() {
   $("#year").textContent = new Date().getFullYear();
 
   /* mobile nav */
-  $("#navToggle").addEventListener("click", () => $("#mainNav").classList.toggle("open"));
+  $("#navToggle").addEventListener("click", e => {
+    const open = $("#mainNav").classList.toggle("open");
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+  });
   $$("#mainNav a").forEach(a => a.addEventListener("click", () => $("#mainNav").classList.remove("open")));
 
   /* reveal on scroll */
@@ -153,6 +156,7 @@ function initSite() {
   $("#cartBtn").addEventListener("click", openDrawer);
   $("#drawerClose").addEventListener("click", closeDrawer);
   scrim.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
 
   function addToCart(id) {
     cart.set(id, (cart.get(id) || 0) + 1);

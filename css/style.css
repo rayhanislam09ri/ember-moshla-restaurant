@@ -257,3 +257,14 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
   .chat-fab{padding:.95rem 1.1rem}
   .hero-facts{gap:1.4rem}
 }
+
+/* accessibility: skip link + visible keyboard focus */
+.skip-link{position:absolute;left:1rem;top:-4rem;z-index:200;background:var(--copper);
+  color:#1c1206;font-weight:800;padding:.7rem 1.3rem;border-radius:0 0 14px 14px;transition:top .2s}
+.skip-link:focus{top:0}
+:focus-visible{outline:3px solid var(--copper-hot);outline-offset:2px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .plate-ring,.orbit{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}
