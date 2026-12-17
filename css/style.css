@@ -318,3 +318,13 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
 
 /* invalid field highlight after failed validation */
 .field-error{border-color:var(--bad) !important;outline:2px solid rgba(226,109,90,.45)}
+
+/* testimonials */
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.3rem;max-width:1180px;margin-inline:auto}
+.review{background:var(--coal-2);border:1px solid var(--line);border-radius:var(--radius);padding:1.8rem;
+  display:grid;gap:.8rem;transition:.25s}
+.review:hover{transform:translateY(-4px);border-color:rgba(217,130,43,.55);box-shadow:var(--shadow)}
+.review .stars{color:var(--copper-hot);letter-spacing:.25em;font-size:1.05rem}
+.review blockquote{font-family:var(--serif);font-size:1.08rem;line-height:1.6;color:var(--cream)}
+.review figcaption strong{display:block}
+.review figcaption small{color:var(--muted)}
