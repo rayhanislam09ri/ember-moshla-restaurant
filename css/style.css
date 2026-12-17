@@ -268,3 +268,7 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
   .plate-ring,.orbit{animation:none}
   .reveal{opacity:1;transform:none;transition:none}
 }
+
+/* menu sort control */
+.sort-box{display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--cream-dim)}
+.sort-box select{width:auto;border-radius:999px;padding:.5rem 1rem;font-weight:700}

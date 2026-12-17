@@ -115,7 +115,7 @@ function initSite() {
   $$(".reveal").forEach(el => io.observe(el));
 
   /* ----- menu ----- */
-  let activeCat = "All", query = "";
+  let activeCat = "All", query = "", sortBy = "featured";
   const menu = getMenu();
   const cats = ["All", ...new Set(menu.map(m => m.cat))];
   $("#chipRow").innerHTML = cats.map(c =>
@@ -126,11 +126,15 @@ function initSite() {
     renderMenu();
   }));
   $("#menuSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
+  $("#menuSort").addEventListener("change", e => { sortBy = e.target.value; renderMenu(); });
 
   function renderMenu() {
     const list = menu.filter(m =>
       (activeCat === "All" || m.cat === activeCat) &&
       (!query || (m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(query)));
+    if (sortBy === "price-low") list.sort((a, b) => a.price - b.price);
+    else if (sortBy === "price-high") list.sort((a, b) => b.price - a.price);
+    else if (sortBy === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     $("#menuGrid").innerHTML = list.map(m => `
       <article class="dish${m.available ? "" : " sold-out"}">
         <div class="dish-top"><span class="dish-emoji">${esc(m.emoji || "🍽️")}</span>

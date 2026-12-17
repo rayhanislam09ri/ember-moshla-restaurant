@@ -92,6 +92,14 @@
     <div class="menu-tools">
       <label class="search-box">🔍 <input type="search" id="menuSearch" aria-label="Search the menu" placeholder="Search biryani, kebab, borhani…"></label>
       <div class="chip-row" id="chipRow" role="tablist" aria-label="Menu categories"></div>
+      <label class="sort-box">Sort by
+        <select id="menuSort" aria-label="Sort menu dishes">
+          <option value="featured">Featured</option>
+          <option value="price-low">Price: low to high</option>
+          <option value="price-high">Price: high to low</option>
+          <option value="name">Name: A to Z</option>
+        </select>
+      </label>
     </div>
 
     <div class="menu-grid" id="menuGrid"></div>
