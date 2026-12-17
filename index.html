@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember &amp; Moshla — Restaurant in Savar, Dhaka</title>
+<meta name="description" content="Ember & Moshla restaurant, Savar. Kacchi biryani, charcoal kebab, curries and desserts. Order online or reserve a table.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+</head>
+<body>
+
+<div class="announce" id="announceBar">Free delivery inside Savar on orders over ৳800</div>
+
+<header class="site-head">
+  <a class="brand" href="#top"><span class="brand-flame">🔥</span> Ember <em>&amp;</em> Moshla</a>
+  <nav class="main-nav" id="mainNav">
+    <a href="#menu">Menu</a>
+    <a href="#story">Our Story</a>
+    <a href="#reserve">Reserve</a>
+    <a href="#visit">Visit Us</a>
+    <a href="admin.html" class="nav-admin">Admin</a>
+  </nav>
+  <div class="head-actions">
+    <button class="cart-btn" id="cartBtn" aria-label="Open your order">🧺 Order <span class="cart-count" id="cartCount">0</span></button>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy reveal">
+      <p class="kicker">Savar · Since 2019</p>
+      <h1>Slow fire.<br>Old moshla.<br><span>No shortcuts.</span></h1>
+      <p class="hero-sub">Kacchi sealed with dough at dawn, kebabs over real charcoal, and curries that simmer — not hurry. Dine in with family, or let us bring it to your door.</p>
+      <div class="hero-cta">
+        <a class="btn btn-fire" href="#menu">See the menu</a>
+        <a class="btn btn-line" href="#reserve">Reserve a table</a>
+      </div>
+      <dl class="hero-facts">
+        <div><dt id="factHours">11 AM – 11 PM</dt><dd>Open every day</dd></div>
+        <div><dt>4.8 ★</dt><dd>2,300+ guest reviews</dd></div>
+        <div><dt>35 min</dt><dd>Average delivery, Savar</dd></div>
+      </dl>
+    </div>
+    <div class="hero-plate reveal" aria-hidden="true">
+      <div class="plate-ring"></div>
+      <div class="plate-core">🍛</div>
+      <span class="orbit o1">🍢</span><span class="orbit o2">🫓</span>
+      <span class="orbit o3">🍮</span><span class="orbit o4">🥤</span>
+      <div class="hero-badge"><strong>Today's kacchi</strong><small>Out of the handi at 1 PM &amp; 7 PM</small></div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="section" id="menu">
+    <div class="section-head reveal">
+      <p class="kicker">From the kitchen</p>
+      <h2>The menu</h2>
+      <p>Prices include VAT. Add items to your order, or ask the assistant below if you cannot decide.</p>
+    </div>
+
+    <div class="menu-tools">
+      <label class="search-box">🔍 <input type="search" id="menuSearch" placeholder="Search biryani, kebab, borhani…"></label>
+      <div class="chip-row" id="chipRow" role="tablist" aria-label="Menu categories"></div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+    <p class="empty-note" id="menuEmpty" hidden>Nothing matches that search. Try “kacchi” or clear the filter.</p>
+  </section>
+
+  <!-- STORY -->
+  <section class="story" id="story">
+    <div class="story-grid">
+      <div class="reveal">
+        <p class="kicker">Our story</p>
+        <h2>A small kitchen that refused to get faster</h2>
+        <p>Ember &amp; Moshla started in 2019 as a six-table room near Savar bus stand. The handi still goes on before sunrise, the kebab skewers still turn by hand, and the borhani is still whisked in small batches so it never sits.</p>
+        <p>We buy vegetables from Savar bazaar every morning, grind our garam moshla in-house every week, and we would rather sell out of kacchi than serve yesterday's.</p>
+        <ul class="story-points">
+          <li>🔥 Real charcoal grill — no gas kebab</li>
+          <li>🌶️ Moshla ground in-house, weekly</li>
+          <li>🥩 Beef &amp; mutton from trusted local suppliers</li>
+          <li>👨‍👩‍👧 Family hall for up to 60 guests</li>
+        </ul>
+      </div>
+      <div class="story-cards reveal">
+        <article><span>🍛</span><h3>Kacchi, twice a day</h3><p>Sealed handi opened at 1 PM and 7 PM. When it finishes, it finishes.</p></article>
+        <article><span>🍢</span><h3>Charcoal corner</h3><p>Sheek, boti and chicken tikka, basted with mustard oil and green chilli.</p></article>
+        <article><span>🎉</span><h3>Family &amp; office orders</h3><p>Party trays for 10–200 people. Book a day ahead, we handle the rest.</p></article>
+        <article><span>🛵</span><h3>Home delivery</h3><p>Savar, Ashulia and Hemayetpur. Hot-box packed, average 35 minutes.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVE -->
+  <section class="section" id="reserve">
+    <div class="section-head reveal">
+      <p class="kicker">Book ahead</p>
+      <h2>Reserve a table</h2>
+      <p>We hold reserved tables for 15 minutes past the booked time. For 10+ guests, call us instead.</p>
+    </div>
+    <form class="panel-form reveal" id="reserveForm" novalidate>
+      <label>Your name<input name="name" required placeholder="e.g. Arif Rahman"></label>
+      <label>Mobile number<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <label>Date<input name="date" type="date" required></label>
+      <label>Time
+        <select name="time" required>
+          <option value="">Choose a time</option>
+          <option>12:30 PM</option><option>1:30 PM</option><option>3:00 PM</option>
+          <option>6:30 PM</option><option>7:30 PM</option><option>8:30 PM</option><option>9:30 PM</option>
+        </select>
+      </label>
+      <label>Guests
+        <select name="guests" required>
+          <option value="">How many?</option>
+          <option>2</option><option>3</option><option>4</option><option>5</option>
+          <option>6</option><option>8</option><option>10</option>
+        </select>
+      </label>
+      <label class="wide">Anything we should know? <small>(optional)</small>
+        <input name="note" placeholder="Window seat, birthday, wheelchair access…">
+      </label>
+      <button class="btn btn-fire wide" type="submit">Request reservation</button>
+      <p class="form-msg wide" id="reserveMsg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- VISIT -->
+  <section class="visit" id="visit">
+    <div class="visit-grid">
+      <div class="reveal">
+        <p class="kicker">Visit us</p>
+        <h2>Find the fire</h2>
+        <ul class="visit-list">
+          <li>📍 <span id="visitAddress">House 12, Bank Colony Road, Savar, Dhaka 1340</span></li>
+          <li>🕚 <span id="visitHours">Open daily, 11:00 AM – 11:00 PM</span></li>
+          <li>📞 <a id="visitPhone" href="tel:+8801700000000">+880 1700-000000</a></li>
+          <li>🛵 Delivery: Savar · Ashulia · Hemayetpur (fee <span id="visitFee">৳60</span>, free over ৳800)</li>
+        </ul>
+        <p class="muted">Parking for 8 cars in front. Family hall on the first floor.</p>
+      </div>
+      <form class="panel-form dark reveal" id="messageForm" novalidate>
+        <h3>Send us a message</h3>
+        <label>Your name<input name="name" required placeholder="Your name"></label>
+        <label>Mobile or email<input name="contact" required placeholder="01XXXXXXXXX"></label>
+        <label class="wide">Message<textarea name="text" rows="3" required placeholder="Catering for 40 people next Friday…"></textarea></label>
+        <button class="btn btn-fire wide" type="submit">Send message</button>
+        <p class="form-msg wide" id="messageMsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div>
+    <p class="brand">🔥 Ember <em>&amp;</em> Moshla</p>
+    <p class="muted">Slow fire, old moshla, no shortcuts.<br>Savar, Dhaka — since 2019.</p>
+  </div>
+  <nav>
+    <a href="#menu">Menu</a><a href="#reserve">Reserve</a>
+    <a href="#visit">Visit</a><a href="admin.html">Admin panel</a>
+  </nav>
+  <p class="foot-note">© <span id="year"></span> Ember &amp; Moshla. Portfolio project by Rayhan Islam.</p>
+</footer>
+
+<!-- ORDER DRAWER -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Your order">
+  <div class="drawer-head">
+    <h3>Your order</h3>
+    <button class="icon-btn" id="drawerClose" aria-label="Close order">✕</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <form id="checkoutForm" novalidate>
+    <label>Your name<input name="name" required placeholder="Name for the order"></label>
+    <label>Mobile number<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
+    <label>Delivery address<textarea name="address" rows="2" required placeholder="House, road, area"></textarea></label>
+    <div class="totals">
+      <p><span>Subtotal</span><b id="subTotal">৳0</b></p>
+      <p><span>Delivery</span><b id="deliveryFee">৳0</b></p>
+      <p class="grand"><span>Total (cash on delivery)</span><b id="grandTotal">৳0</b></p>
+    </div>
+    <button class="btn btn-fire wide" type="submit">Place order</button>
+    <p class="form-msg" id="checkoutMsg" role="status"></p>
+  </form>
+</aside>
+
+<!-- CHATBOT -->
+<button class="chat-fab" id="chatFab" aria-label="Chat with our assistant">💬<span>Ask us</span></button>
+<section class="chat-box" id="chatBox" aria-label="Chat with AI Assistant" hidden>
+  <div class="chat-head">
+    <div class="chat-avatar">🔥</div>
+    <div><strong>AI Assistant</strong><small>Ember &amp; Moshla · replies instantly</small></div>
+    <button class="icon-btn light" id="chatClose" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-log" id="chatLog"></div>
+  <div class="chat-quick" id="chatQuick"></div>
+  <form class="chat-input" id="chatForm">
+    <input id="chatText" placeholder="Ask about menu, price, delivery… / বাংলায় লিখুন" autocomplete="off">
+    <button type="submit" aria-label="Send">➤</button>
+  </form>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

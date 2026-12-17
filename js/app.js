@@ -1,0 +1,572 @@
+/* Ember & Moshla — menu, ordering, reservation, AI Assistant chat and admin panel.
+   All data lives in localStorage, so admin changes show up on the website. */
+"use strict";
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const taka = n => "৳" + Number(n).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = p => p + "-" + Date.now().toString(36).toUpperCase().slice(-6);
+
+/* ---------- default data ---------- */
+const DEFAULT_MENU = [
+  { id: "m1", name: "Mutton Kacchi Biryani", cat: "Biryani", price: 420, oldPrice: 480, emoji: "🍛", tag: "Bestseller", available: true,
+    desc: "Sealed-handi kacchi with tender mutton, aloo and saffron rice. Served with borhani." },
+  { id: "m2", name: "Chicken Biryani", cat: "Biryani", price: 280, oldPrice: 0, emoji: "🍗", tag: "", available: true,
+    desc: "Dum-cooked chicken layered with basmati, fried onion and mint." },
+  { id: "m3", name: "Beef Tehari", cat: "Biryani", price: 320, oldPrice: 0, emoji: "🥘", tag: "", available: true,
+    desc: "Old-Dhaka style tehari, mustard-oil tempering, green chilli kick." },
+  { id: "m4", name: "Beef Sheek Kebab (4 pc)", cat: "Kebab & Grill", price: 340, oldPrice: 0, emoji: "🍢", tag: "Charcoal", available: true,
+    desc: "Hand-minced beef, raw papaya and garam moshla, grilled over real charcoal." },
+  { id: "m5", name: "Chicken Tikka (Half)", cat: "Kebab & Grill", price: 360, oldPrice: 400, emoji: "🍗", tag: "", available: true,
+    desc: "Overnight-marinated tikka, basted with mustard oil, served with naan." },
+  { id: "m6", name: "Mutton Boti Kebab", cat: "Kebab & Grill", price: 460, oldPrice: 0, emoji: "🥩", tag: "Chef's pick", available: true,
+    desc: "Charred mutton cubes with onion, capsicum and lemon." },
+  { id: "m7", name: "Beef Kala Bhuna", cat: "Curries", price: 380, oldPrice: 0, emoji: "🍲", tag: "Spicy", available: true,
+    desc: "Slow-darkened beef curry, Chittagong style. Best with plain rice or naan." },
+  { id: "m8", name: "Chicken Roast (Quarter)", cat: "Curries", price: 300, oldPrice: 0, emoji: "🍗", tag: "", available: true,
+    desc: "Biye-bari style roast in a rich onion-yoghurt gravy." },
+  { id: "m9", name: "Dal Makhani & Mixed Veg", cat: "Curries", price: 220, oldPrice: 0, emoji: "🥦", tag: "Vegetarian", available: true,
+    desc: "Black dal simmered overnight with seasonal vegetables." },
+  { id: "m10", name: "Butter Naan", cat: "Breads & Rice", price: 60, oldPrice: 0, emoji: "🫓", tag: "", available: true,
+    desc: "Tandoor naan brushed with butter and kalonji." },
+  { id: "m11", name: "Plain Polao", cat: "Breads & Rice", price: 150, oldPrice: 0, emoji: "🍚", tag: "", available: true,
+    desc: "Ghee polao with beresta — the roast's best friend." },
+  { id: "m12", name: "Borhani (Glass)", cat: "Drinks & Dessert", price: 90, oldPrice: 0, emoji: "🥛", tag: "", available: true,
+    desc: "Spiced yoghurt drink, whisked fresh in small batches." },
+  { id: "m13", name: "Sweet Lassi", cat: "Drinks & Dessert", price: 120, oldPrice: 0, emoji: "🥤", tag: "", available: true,
+    desc: "Thick curd lassi with a malai top." },
+  { id: "m14", name: "Firni (Clay Pot)", cat: "Drinks & Dessert", price: 110, oldPrice: 130, emoji: "🍮", tag: "", available: true,
+    desc: "Slow-set rice firni in a clay pot, pistachio on top." },
+  { id: "m15", name: "Jali Kebab (2 pc)", cat: "Kebab & Grill", price: 180, oldPrice: 0, emoji: "🧆", tag: "", available: false,
+    desc: "Lacy-egg wrapped beef kebab. Back on the grill this weekend." },
+];
+
+const DEFAULT_SETTINGS = {
+  announcement: "Free delivery inside Savar on orders over ৳800",
+  hours: "11:00 AM – 11:00 PM",
+  phone: "+880 1700-000000",
+  address: "House 12, Bank Colony Road, Savar, Dhaka 1340",
+  deliveryFee: 60,
+  freeOver: 800,
+};
+
+const store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem("emberMoshla_" + key);
+      return raw ? JSON.parse(raw) : structuredClone(fallback);
+    } catch { return structuredClone(fallback); }
+  },
+  set(key, value) { localStorage.setItem("emberMoshla_" + key, JSON.stringify(value)); },
+  has(key) { return localStorage.getItem("emberMoshla_" + key) !== null; },
+};
+
+/* Seed a little sample activity the first time, so the admin dashboard is alive. */
+function seed() {
+  if (!store.has("orders")) store.set("orders", [
+    { id: "ORD-DEMO1", name: "Tanvir Hasan", phone: "01712345678", address: "Bank Colony, Savar",
+      items: [{ name: "Mutton Kacchi Biryani", qty: 2, price: 420 }], total: 900, status: "Delivered",
+      at: "Today, 1:20 PM" },
+    { id: "ORD-DEMO2", name: "Sharmin Akter", phone: "01812345678", address: "Ashulia, near EPZ gate",
+      items: [{ name: "Beef Sheek Kebab (4 pc)", qty: 1, price: 340 }, { name: "Butter Naan", qty: 4, price: 60 }],
+      total: 640, status: "Preparing", at: "Today, 6:45 PM" },
+  ]);
+  if (!store.has("reservations")) store.set("reservations", [
+    { id: "RSV-DEMO1", name: "Rahim Uddin", phone: "01912345678", date: "Tomorrow", time: "7:30 PM",
+      guests: "6", note: "Family dinner, first floor if possible", status: "Confirmed" },
+  ]);
+  if (!store.has("messages")) store.set("messages", [
+    { id: "MSG-DEMO1", name: "Nusrat Jahan", contact: "01612345678",
+      text: "Do you take catering orders for 40 people?", status: "New", at: "Today, 11:05 AM" },
+  ]);
+}
+seed();
+
+const getMenu = () => store.get("menu", DEFAULT_MENU);
+const getSettings = () => ({ ...DEFAULT_SETTINGS, ...store.get("settings", {}) });
+
+/* ================= WEBSITE ================= */
+if ($("#menuGrid")) initSite();
+
+function initSite() {
+  const settings = getSettings();
+  $("#announceBar").textContent = settings.announcement;
+  $("#factHours").textContent = settings.hours.replace(":00", "").replace(":00", "");
+  $("#visitHours").textContent = "Open daily, " + settings.hours;
+  $("#visitAddress").textContent = settings.address;
+  $("#visitPhone").textContent = settings.phone;
+  $("#visitPhone").href = "tel:" + settings.phone.replace(/[^+\d]/g, "");
+  $("#visitFee").textContent = taka(settings.deliveryFee);
+  $("#year").textContent = new Date().getFullYear();
+
+  /* mobile nav */
+  $("#navToggle").addEventListener("click", () => $("#mainNav").classList.toggle("open"));
+  $$("#mainNav a").forEach(a => a.addEventListener("click", () => $("#mainNav").classList.remove("open")));
+
+  /* reveal on scroll */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  $$(".reveal").forEach(el => io.observe(el));
+
+  /* ----- menu ----- */
+  let activeCat = "All", query = "";
+  const menu = getMenu();
+  const cats = ["All", ...new Set(menu.map(m => m.cat))];
+  $("#chipRow").innerHTML = cats.map(c =>
+    `<button class="chip${c === "All" ? " active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $$("#chipRow .chip").forEach(chip => chip.addEventListener("click", () => {
+    activeCat = chip.dataset.cat;
+    $$("#chipRow .chip").forEach(c => c.classList.toggle("active", c === chip));
+    renderMenu();
+  }));
+  $("#menuSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
+
+  function renderMenu() {
+    const list = menu.filter(m =>
+      (activeCat === "All" || m.cat === activeCat) &&
+      (!query || (m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(query)));
+    $("#menuGrid").innerHTML = list.map(m => `
+      <article class="dish${m.available ? "" : " sold-out"}">
+        <div class="dish-top"><span class="dish-emoji">${esc(m.emoji || "🍽️")}</span>
+          ${m.tag ? `<span class="dish-tag">${esc(m.tag)}</span>` : ""}</div>
+        <h3>${esc(m.name)}</h3>
+        <p>${esc(m.desc)}</p>
+        <div class="dish-foot">
+          <span class="dish-price">${m.oldPrice > m.price ? `<s>${taka(m.oldPrice)}</s>` : ""}${taka(m.price)}</span>
+          <button class="add-btn" data-add="${esc(m.id)}" ${m.available ? "" : "disabled"}>
+            ${m.available ? "Add +" : "Sold out"}</button>
+        </div>
+      </article>`).join("");
+    $("#menuEmpty").hidden = list.length > 0;
+    $$("[data-add]").forEach(b => b.addEventListener("click", () => addToCart(b.dataset.add)));
+  }
+  renderMenu();
+
+  /* ----- cart / order ----- */
+  const cart = new Map(); // id -> qty
+  const drawer = $("#drawer"), scrim = $("#scrim");
+  const openDrawer = () => { drawer.classList.add("open"); scrim.hidden = false; };
+  const closeDrawer = () => { drawer.classList.remove("open"); scrim.hidden = true; };
+  $("#cartBtn").addEventListener("click", openDrawer);
+  $("#drawerClose").addEventListener("click", closeDrawer);
+  scrim.addEventListener("click", closeDrawer);
+
+  function addToCart(id) {
+    cart.set(id, (cart.get(id) || 0) + 1);
+    renderCart();
+    const item = menu.find(m => m.id === id);
+    toast(`${item.name} added to your order 🧺`);
+  }
+  function renderCart() {
+    const lines = [...cart.entries()].map(([id, qty]) => ({ item: menu.find(m => m.id === id), qty }))
+      .filter(l => l.item);
+    $("#cartCount").textContent = lines.reduce((s, l) => s + l.qty, 0);
+    $("#drawerItems").innerHTML = lines.length ? lines.map(({ item, qty }) => `
+      <div class="cart-line">
+        <div><strong>${esc(item.emoji)} ${esc(item.name)}</strong><small>${taka(item.price)} each</small></div>
+        <div class="qty">
+          <button data-dec="${esc(item.id)}" aria-label="Remove one">−</button><b>${qty}</b>
+          <button data-inc="${esc(item.id)}" aria-label="Add one">+</button>
+        </div>
+        <b>${taka(item.price * qty)}</b>
+      </div>`).join("")
+      : `<p class="muted">Your order is empty. Add something tasty from the menu.</p>`;
+    const subtotal = lines.reduce((s, l) => s + l.item.price * l.qty, 0);
+    const fee = subtotal === 0 || subtotal >= settings.freeOver ? 0 : settings.deliveryFee;
+    $("#subTotal").textContent = taka(subtotal);
+    $("#deliveryFee").textContent = subtotal && fee === 0 ? "FREE" : taka(fee);
+    $("#grandTotal").textContent = taka(subtotal + fee);
+    $$("[data-inc]").forEach(b => b.onclick = () => { cart.set(b.dataset.inc, cart.get(b.dataset.inc) + 1); renderCart(); });
+    $$("[data-dec]").forEach(b => b.onclick = () => {
+      const q = cart.get(b.dataset.dec) - 1;
+      q <= 0 ? cart.delete(b.dataset.dec) : cart.set(b.dataset.dec, q);
+      renderCart();
+    });
+    return { lines, subtotal, fee };
+  }
+  renderCart();
+
+  const validPhone = p => /^01[3-9]\d{8}$/.test(p.replace(/[\s-]/g, ""));
+
+  $("#checkoutForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(e.target), msg = $("#checkoutMsg");
+    const { lines, subtotal, fee } = renderCart();
+    const fail = t => { msg.textContent = t; msg.className = "form-msg err"; };
+    if (!lines.length) return fail("Add at least one item first.");
+    if (!String(f.get("name")).trim()) return fail("Please write your name.");
+    if (!validPhone(String(f.get("phone")))) return fail("Write a valid 11-digit mobile number (01XXXXXXXXX).");
+    if (!String(f.get("address")).trim()) return fail("Please write the delivery address.");
+    const order = {
+      id: uid("ORD"), name: f.get("name").trim(), phone: f.get("phone").trim(),
+      address: f.get("address").trim(),
+      items: lines.map(l => ({ name: l.item.name, qty: l.qty, price: l.item.price })),
+      total: subtotal + fee, status: "New",
+      at: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
+    };
+    const orders = store.get("orders", []); orders.unshift(order); store.set("orders", orders);
+    cart.clear(); renderCart(); e.target.reset();
+    msg.textContent = `✅ Order ${order.id} placed! Total ${taka(order.total)} (cash on delivery). We will call ${order.phone} to confirm.`;
+    msg.className = "form-msg ok";
+    toast("Order placed — thank you! 🎉");
+  });
+
+  /* ----- reservation ----- */
+  const dateInput = $('#reserveForm [name="date"]');
+  dateInput.min = new Date().toISOString().slice(0, 10);
+  $("#reserveForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(e.target), msg = $("#reserveMsg");
+    const fail = t => { msg.textContent = t; msg.className = "form-msg wide err"; };
+    if (!String(f.get("name")).trim()) return fail("Please write your name.");
+    if (!validPhone(String(f.get("phone")))) return fail("Write a valid 11-digit mobile number (01XXXXXXXXX).");
+    if (!f.get("date") || !f.get("time") || !f.get("guests")) return fail("Please choose date, time and number of guests.");
+    const rsv = { id: uid("RSV"), name: f.get("name").trim(), phone: f.get("phone").trim(),
+      date: f.get("date"), time: f.get("time"), guests: f.get("guests"),
+      note: String(f.get("note") || "").trim(), status: "New" };
+    const list = store.get("reservations", []); list.unshift(rsv); store.set("reservations", list);
+    e.target.reset();
+    msg.textContent = `✅ Table requested for ${rsv.guests} guests on ${rsv.date} at ${rsv.time}. Booking ref ${rsv.id} — we will SMS ${rsv.phone} to confirm.`;
+    msg.className = "form-msg wide ok";
+  });
+
+  /* ----- message ----- */
+  $("#messageForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(e.target), msg = $("#messageMsg");
+    if (!String(f.get("name")).trim() || !String(f.get("contact")).trim() || !String(f.get("text")).trim()) {
+      msg.textContent = "Please fill in name, contact and message."; msg.className = "form-msg wide err"; return;
+    }
+    const list = store.get("messages", []);
+    list.unshift({ id: uid("MSG"), name: f.get("name").trim(), contact: f.get("contact").trim(),
+      text: f.get("text").trim(), status: "New",
+      at: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) });
+    store.set("messages", list);
+    e.target.reset();
+    msg.textContent = "✅ Message sent. We usually reply within a few hours.";
+    msg.className = "form-msg wide ok";
+  });
+
+  initChat(menu, settings, addToCart);
+}
+
+/* ================= AI ASSISTANT CHAT ================= */
+function initChat(menu, settings, addToCart) {
+  const box = $("#chatBox"), log = $("#chatLog");
+  let greeted = false;
+  $("#chatFab").addEventListener("click", () => {
+    box.hidden = false; $("#chatFab").style.display = "none";
+    if (!greeted) {
+      greeted = true;
+      botSay("Assalamu alaikum! 🔥 I'm the Ember & Moshla assistant.\nAsk me about the menu, prices, delivery, opening hours or table booking — English, Bangla or Roman Bangla, jeta iccha.");
+    }
+    $("#chatText").focus();
+  });
+  $("#chatClose").addEventListener("click", () => { box.hidden = true; $("#chatFab").style.display = ""; });
+
+  const quick = ["🍛 Kacchi price?", "🛵 Delivery charge?", "🕚 Opening hours", "📅 Book a table", "📍 Address", "🎉 Party / catering"];
+  $("#chatQuick").innerHTML = quick.map(q => `<button class="quick-chip" type="button">${q}</button>`).join("");
+  $$("#chatQuick .quick-chip").forEach(c => c.addEventListener("click", () => ask(c.textContent)));
+
+  $("#chatForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const text = $("#chatText").value.trim();
+    if (!text) return;
+    $("#chatText").value = "";
+    ask(text);
+  });
+
+  function bubble(text, who) {
+    const div = document.createElement("div");
+    div.className = "bubble " + who; div.textContent = text;
+    log.appendChild(div); log.scrollTop = log.scrollHeight;
+    return div;
+  }
+  function botSay(text) { bubble(text, "bot"); }
+  function ask(text) {
+    bubble(text, "me");
+    const typing = bubble("•••", "bot typing");
+    setTimeout(() => { typing.remove(); botSay(answer(text)); }, 550 + Math.random() * 450);
+  }
+
+  function answer(raw) {
+    const q = raw.toLowerCase();
+    const has = (...words) => words.some(w => q.includes(w));
+
+    /* a specific dish mentioned? answer with its live price */
+    const dish = menu.find(m => {
+      const name = m.name.toLowerCase();
+      return q.includes(name) || name.split(" ").filter(w => w.length > 3).some(w => q.includes(w)) &&
+        has("price", "dam", "কত", "cost", "order", "ache", "আছে", "kacchi", "kebab", "biryani", "borhani", "firni", "lassi", "naan", "tehari", "bhuna", "roast", "tikka");
+    });
+    if (dish && has("order", "add", "chai", "চাই", "din", "দিন") && dish.available) {
+      addToCart(dish.id);
+      return `Added ${dish.emoji} ${dish.name} (${taka(dish.price)}) to your order 🧺\nTap the Order button at the top to check out. Aro kichu lagbe?`;
+    }
+    if (dish && !has("delivery", "hour", "address", "book", "reserve")) {
+      return dish.available
+        ? `${dish.emoji} ${dish.name} — ${taka(dish.price)}${dish.oldPrice > dish.price ? ` (was ${taka(dish.oldPrice)})` : ""}.\n${dish.desc}\nTap “Add +” on the menu to order, or tell me “order ${dish.name.toLowerCase()}” and I'll add it for you.`
+        : `${dish.emoji} ${dish.name} (${taka(dish.price)}) is sold out right now. ${dish.desc}`;
+    }
+
+    if (has("salam", "hello", "hi", "hey", "আসসালামু", "হ্যালো"))
+      return "Wa alaikum assalam! 😊 Ki khete chan ajke? Kacchi, kebab, naki table book korben?";
+    if (has("thank", "dhonnobad", "ধন্যবাদ", "shukriya"))
+      return "You're most welcome! 🔥 Aro kichu lagle bolben.";
+    if (has("hour", "open", "close", "kokhon", "সময়", "খোলা", "কখন", "time"))
+      return `🕚 We are open every day, ${settings.hours}.\nKacchi handi opens at 1 PM and 7 PM — ashle oi somoy ashle gorom paben!`;
+    if (has("address", "location", "kothay", "ঠিকানা", "কোথায়", "where", "map", "direction"))
+      return `📍 ${settings.address}\nNear Bank Colony, Savar. Parking in front, family hall upstairs.`;
+    if (has("delivery", "deliver", "home", "charge", "fee", "ডেলিভারি", "বাসায়", "pathao", "পাঠাও"))
+      return `🛵 Home delivery: Savar, Ashulia & Hemayetpur.\nCharge ${taka(settings.deliveryFee)} — FREE on orders over ${taka(settings.freeOver)}.\nAverage time 35 minutes, cash on delivery. Order from the menu above 👆`;
+    if (has("book", "reserve", "reservation", "table", "বুকিং", "টেবিল", "seat"))
+      return "📅 Table booking is easy — scroll to “Reserve a table”, choose date, time and guests.\nWe hold the table 15 minutes past your time. 10+ guests hole call korun: " + settings.phone;
+    if (has("menu", "ki ki", "কি কি", "item", "food", "khabar", "খাবার", "list")) {
+      const byCat = {};
+      menu.filter(m => m.available).forEach(m => (byCat[m.cat] ||= []).push(`${m.name} ${taka(m.price)}`));
+      return "🍽️ Our menu:\n" + Object.entries(byCat)
+        .map(([c, items]) => `\n${c}:\n• ` + items.join("\n• ")).join("\n") +
+        "\n\nFull menu with photos is in the Menu section above.";
+    }
+    if (has("price", "dam", "কত", "cost", "rate", "cheap", "budget", "sosta"))
+      return `💰 Kacchi ${taka(menu.find(m => m.id === "m1")?.price || 420)}, chicken biryani ${taka(menu.find(m => m.id === "m2")?.price || 280)}, sheek kebab ${taka(menu.find(m => m.id === "m4")?.price || 340)}.\nKon item-er dam jante chan? Naam likhlei bolbo.`;
+    if (has("offer", "discount", "ছাড়", "অফার", "free"))
+      return `🎁 ${settings.announcement}.\nAlso today's kacchi handi opens 1 PM & 7 PM — fresh and hot!`;
+    if (has("party", "catering", "event", "birthday", "office", "পার্টি", "অনুষ্ঠান", "biye"))
+      return `🎉 We do party trays & catering for 10–200 people (kacchi, roast, kebab, firni).\nBook at least 1 day ahead — call ${settings.phone} or send a message in the Visit section.`;
+    if (has("vegetarian", "veg", "সবজি", "dal"))
+      return "🥦 Vegetarian options: Dal Makhani & Mixed Veg (৳220), Butter Naan (৳60), Plain Polao (৳150), plus borhani, lassi and firni.";
+    if (has("spicy", "jhal", "ঝাল", "chilli"))
+      return "🌶️ Jhal khete chaile Beef Kala Bhuna and Beef Tehari try korun. Kom jhal chaile order-er somoy note diye diben, amra komiye dibo.";
+    if (has("pay", "payment", "bkash", "nagad", "card", "cash", "পেমেন্ট", "টাকা"))
+      return "💵 Cash on delivery, and bKash/Nagad at the counter. Card machine-o ache dine-in-e.";
+    if (has("phone", "call", "number", "contact", "নম্বর", "ফোন", "যোগাযোগ"))
+      return `📞 Call us: ${settings.phone}\nOpen daily ${settings.hours}.`;
+    if (has("best", "popular", "recommend", "suggest", "valo", "ভালো", "famous", "special"))
+      return "⭐ Guest favourites: Mutton Kacchi Biryani (৳420), Beef Sheek Kebab (৳340) and Firni (৳110).\nFirst time hole kacchi + borhani combo-ta try korun!";
+    if (has("parking", "family", "kids", "baccha"))
+      return "👨‍👩‍👧 Family hall upstairs (60 guests), parking for 8 cars in front. Bacchader jonno chicken biryani kom jhal-e kore deya jay.";
+    return "Hmm, eta bujhlam na 🙏 Ami menu, dam, delivery, somoy, address ar table booking niye help korte pari.\nTry: “kacchi price?”, “delivery charge koto?” or tap a button below. Beshi kichu lagle call: " + settings.phone;
+  }
+}
+
+/* ================= ADMIN ================= */
+if ($("#loginForm")) initAdmin();
+
+function initAdmin() {
+  const ADMIN_USER = "admin", ADMIN_PASS = "admin123";
+  const loggedIn = () => sessionStorage.getItem("emberMoshla_admin") === "1";
+
+  function showApp() {
+    $("#loginCard").hidden = true;
+    $("#adminApp").hidden = false;
+    renderAll();
+  }
+  if (loggedIn()) showApp();
+
+  $("#loginForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if (f.get("user").trim() === ADMIN_USER && f.get("pass") === ADMIN_PASS) {
+      sessionStorage.setItem("emberMoshla_admin", "1");
+      showApp();
+    } else {
+      $("#loginMsg").textContent = "Wrong username or password. Demo login: admin / admin123";
+      $("#loginMsg").className = "form-msg err";
+    }
+  });
+  $("#logoutBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("emberMoshla_admin");
+    location.reload();
+  });
+
+  /* tabs */
+  $$(".admin-tabs .chip").forEach(chip => chip.addEventListener("click", () => {
+    $$(".admin-tabs .chip").forEach(c => c.classList.toggle("active", c === chip));
+    $$(".admin-panel").forEach(p => p.hidden = p.id !== "panel-" + chip.dataset.tab);
+  }));
+
+  function renderAll() { renderStats(); renderMenuTable(); renderOrders(); renderReservations(); renderMessages(); fillSettings(); }
+
+  function renderStats() {
+    const orders = store.get("orders", []), rsv = store.get("reservations", []),
+      msgs = store.get("messages", []), menu = getMenu();
+    const revenue = orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + o.total, 0);
+    $("#statGrid").innerHTML = [
+      ["🍽️", menu.length, "Menu items (" + menu.filter(m => m.available).length + " available)"],
+      ["🧺", orders.length, "Orders (" + orders.filter(o => o.status === "New").length + " new)"],
+      ["💰", taka(revenue), "Order value (excl. cancelled)"],
+      ["📅", rsv.length, "Reservations (" + rsv.filter(r => r.status === "New").length + " new)"],
+      ["✉️", msgs.length, "Messages (" + msgs.filter(m => m.status === "New").length + " unread)"],
+    ].map(([icon, val, label]) =>
+      `<div class="stat"><span>${icon}</span><b>${val}</b><small>${label}</small></div>`).join("");
+  }
+
+  /* --- menu CRUD --- */
+  let editingId = null;
+  function renderMenuTable() {
+    const menu = getMenu();
+    $("#menuTable tbody").innerHTML = menu.map(m => `
+      <tr>
+        <td>${esc(m.emoji)} <strong>${esc(m.name)}</strong><small>${esc(m.cat)}${m.tag ? " · " + esc(m.tag) : ""}</small></td>
+        <td>${taka(m.price)}${m.oldPrice > m.price ? `<small>was ${taka(m.oldPrice)}</small>` : ""}</td>
+        <td><span class="pill ${m.available ? "done" : "cancelled"}">${m.available ? "Available" : "Sold out"}</span></td>
+        <td>
+          <button class="mini-btn" data-edit="${esc(m.id)}">Edit</button>
+          <button class="mini-btn" data-toggle="${esc(m.id)}">${m.available ? "Mark sold out" : "Mark available"}</button>
+          <button class="mini-btn danger" data-del="${esc(m.id)}">Delete</button>
+        </td>
+      </tr>`).join("") || `<tr><td colspan="4">No menu items yet. Add one above.</td></tr>`;
+
+    $$("[data-edit]").forEach(b => b.onclick = () => {
+      const m = getMenu().find(x => x.id === b.dataset.edit);
+      editingId = m.id;
+      const f = $("#menuForm");
+      f.name.value = m.name; f.cat.value = m.cat; f.price.value = m.price;
+      f.oldPrice.value = m.oldPrice || ""; f.emoji.value = m.emoji || "";
+      f.tag.value = m.tag || ""; f.desc.value = m.desc;
+      $("#menuFormTitle").textContent = "Edit: " + m.name;
+      $("#menuSubmit").textContent = "Save changes";
+      f.scrollIntoView({ behavior: "smooth" });
+    });
+    $$("[data-toggle]").forEach(b => b.onclick = () => {
+      const menu2 = getMenu();
+      const m = menu2.find(x => x.id === b.dataset.toggle);
+      m.available = !m.available; store.set("menu", menu2); renderAll();
+      toast(m.name + (m.available ? " is available again" : " marked sold out"));
+    });
+    $$("[data-del]").forEach(b => b.onclick = () => {
+      const menu2 = getMenu();
+      const m = menu2.find(x => x.id === b.dataset.del);
+      if (!confirm(`Delete “${m.name}” from the menu?`)) return;
+      store.set("menu", menu2.filter(x => x.id !== m.id)); renderAll();
+      toast(m.name + " deleted");
+    });
+  }
+
+  $("#menuForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    const data = {
+      name: f.name.value.trim(), cat: f.cat.value.trim() || "Specials",
+      price: Number(f.price.value), oldPrice: Number(f.oldPrice.value) || 0,
+      emoji: f.emoji.value.trim() || "🍽️", tag: f.tag.value.trim(),
+      desc: f.desc.value.trim(), available: true,
+    };
+    if (!data.name || !(data.price > 0)) { toast("Name and a valid price are required."); return; }
+    const menu = getMenu();
+    if (editingId) {
+      const i = menu.findIndex(m => m.id === editingId);
+      menu[i] = { ...menu[i], ...data, available: menu[i].available };
+      toast(data.name + " updated — live on the website ✔");
+    } else {
+      menu.push({ id: uid("m"), ...data });
+      toast(data.name + " added — live on the website ✔");
+    }
+    store.set("menu", menu);
+    editingId = null; f.reset();
+    $("#menuFormTitle").textContent = "Add a new dish";
+    $("#menuSubmit").textContent = "Add dish";
+    renderAll();
+  });
+  $("#menuCancelEdit").addEventListener("click", () => {
+    editingId = null; $("#menuForm").reset();
+    $("#menuFormTitle").textContent = "Add a new dish";
+    $("#menuSubmit").textContent = "Add dish";
+  });
+
+  /* --- orders / reservations / messages --- */
+  const statusSelect = (kind, id, current, options) =>
+    `<select class="status-select" data-status="${kind}:${esc(id)}">` +
+    options.map(o => `<option${o === current ? " selected" : ""}>${o}</option>`).join("") + "</select>";
+
+  function renderOrders() {
+    const orders = store.get("orders", []);
+    $("#ordersTable tbody").innerHTML = orders.map(o => `
+      <tr>
+        <td><strong>${esc(o.id)}</strong><small>${esc(o.at || "")}</small></td>
+        <td>${esc(o.name)}<small>${esc(o.phone)} · ${esc(o.address)}</small></td>
+        <td>${o.items.map(i => `${esc(i.name)} × ${i.qty}`).join("<br>")}</td>
+        <td><b>${taka(o.total)}</b></td>
+        <td>${statusSelect("orders", o.id, o.status, ["New", "Preparing", "On the way", "Delivered", "Cancelled"])}</td>
+        <td><button class="mini-btn danger" data-remove="orders:${esc(o.id)}">Delete</button></td>
+      </tr>`).join("") || `<tr><td colspan="6">No orders yet.</td></tr>`;
+    bindRowActions();
+  }
+  function renderReservations() {
+    const list = store.get("reservations", []);
+    $("#rsvTable tbody").innerHTML = list.map(r => `
+      <tr>
+        <td><strong>${esc(r.id)}</strong></td>
+        <td>${esc(r.name)}<small>${esc(r.phone)}</small></td>
+        <td>${esc(r.date)} · ${esc(r.time)}<small>${esc(r.guests)} guests${r.note ? " · " + esc(r.note) : ""}</small></td>
+        <td>${statusSelect("reservations", r.id, r.status, ["New", "Confirmed", "Completed", "Cancelled"])}</td>
+        <td><button class="mini-btn danger" data-remove="reservations:${esc(r.id)}">Delete</button></td>
+      </tr>`).join("") || `<tr><td colspan="5">No reservations yet.</td></tr>`;
+    bindRowActions();
+  }
+  function renderMessages() {
+    const list = store.get("messages", []);
+    $("#msgTable tbody").innerHTML = list.map(m => `
+      <tr>
+        <td>${esc(m.name)}<small>${esc(m.contact)} · ${esc(m.at || "")}</small></td>
+        <td>${esc(m.text)}</td>
+        <td>${statusSelect("messages", m.id, m.status, ["New", "Read", "Replied"])}</td>
+        <td><button class="mini-btn danger" data-remove="messages:${esc(m.id)}">Delete</button></td>
+      </tr>`).join("") || `<tr><td colspan="4">No messages yet.</td></tr>`;
+    bindRowActions();
+  }
+  function bindRowActions() {
+    $$("[data-status]").forEach(sel => sel.onchange = () => {
+      const [kind, id] = sel.dataset.status.split(":");
+      const list = store.get(kind, []);
+      const row = list.find(x => x.id === id);
+      if (row) { row.status = sel.value; store.set(kind, list); renderStats(); toast(id + " → " + sel.value); }
+    });
+    $$("[data-remove]").forEach(b => b.onclick = () => {
+      const [kind, id] = b.dataset.remove.split(":");
+      if (!confirm("Delete " + id + "?")) return;
+      store.set(kind, store.get(kind, []).filter(x => x.id !== id));
+      renderAll(); toast(id + " deleted");
+    });
+  }
+
+  /* --- settings --- */
+  function fillSettings() {
+    const s = getSettings(), f = $("#settingsForm");
+    f.announcement.value = s.announcement; f.hours.value = s.hours;
+    f.phone.value = s.phone; f.address.value = s.address;
+    f.deliveryFee.value = s.deliveryFee; f.freeOver.value = s.freeOver;
+  }
+  $("#settingsForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    store.set("settings", {
+      announcement: f.announcement.value.trim(), hours: f.hours.value.trim(),
+      phone: f.phone.value.trim(), address: f.address.value.trim(),
+      deliveryFee: Number(f.deliveryFee.value) || 0, freeOver: Number(f.freeOver.value) || 0,
+    });
+    toast("Settings saved — the website now shows the new info ✔");
+    renderStats();
+  });
+  $("#resetDataBtn").addEventListener("click", () => {
+    if (!confirm("Reset menu, orders, reservations, messages and settings back to the demo data?")) return;
+    ["menu", "orders", "reservations", "messages", "settings"].forEach(k =>
+      localStorage.removeItem("emberMoshla_" + k));
+    seed(); renderAll();
+    toast("Demo data restored ✔");
+  });
+}
+
+/* toast (both pages) */
+let toastTimer;
+function toast(text) {
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = text; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
