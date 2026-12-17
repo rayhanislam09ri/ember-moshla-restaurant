@@ -660,6 +660,27 @@ function initAdmin() {
       </tr>`).join("") || `<tr><td colspan="6">${all.length ? "No orders match that search/filter." : "No orders yet."}</td></tr>`;
     bindRowActions();
   }
+  /* export orders as a CSV download (opens in Excel / Google Sheets) */
+  $("#exportOrdersBtn").addEventListener("click", () => {
+    const orders = store.get("orders", []);
+    if (!orders.length) { toast("No orders to export yet."); return; }
+    const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const rows = [["Order ID", "Placed", "Customer", "Phone", "Address", "Delivery slot",
+                   "Items", "Promo", "Discount (BDT)", "Total (BDT)", "Status", "Note"]];
+    orders.forEach(o => rows.push([
+      o.id, o.at || "", o.name, o.phone, o.address, o.slot || "",
+      o.items.map(i => `${i.name} x${i.qty}`).join("; "),
+      o.promo || "", o.discount || 0, o.total, o.status, o.note || "",
+    ]));
+    const csv = "\uFEFF" + rows.map(r => r.map(cell).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "ember-moshla-orders-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(`Exported ${orders.length} orders to CSV ⬇`);
+  });
+
   function renderReservations() {
     const list = store.get("reservations", []);
     $("#rsvTable tbody").innerHTML = list.map(r => `
