@@ -9,14 +9,26 @@ plain **HTML, CSS and JavaScript** (no build step). Part of my web development p
 
 - Sticky header with announcement bar (text editable from the admin panel)
 - Hero with animated plate, orbiting dishes and restaurant facts
-- **Menu** — 15 dishes with live search and category filter chips
-  (Biryani, Kebab & Grill, Curries, Breads & Rice, Drinks & Dessert)
-- **Online ordering** — cart drawer with quantity +/−, delivery fee logic
-  (free over ৳800), checkout form with Bangladeshi mobile validation,
+- **Menu** — 15 dishes with live search, category filter chips
+  (Biryani, Kebab & Grill, Curries, Breads & Rice, Drinks & Dessert),
+  sort by price/name, 🌶️ spicy / 🥦 vegetarian badges + taste filter,
+  ❤️ favourite dishes (persisted), dish detail modal with quantity picker,
+  and a print-friendly menu layout (🖨️ Print menu button)
+- **Online ordering** — cart drawer with quantity +/−, free-delivery
+  progress bar, promo codes (`EMBER10` 10% off, `KACCHI50`, `FREEDEL`),
+  delivery fee logic (free over ৳800), delivery time slot + order note,
+  checkout form with Bangladeshi mobile validation and field highlighting,
   order ID generation, saved to `localStorage`
-- **Table reservation** form with date/time/guests and booking reference
+- **Table reservation** form with 30-day booking window, guest validation,
+  occasion field and booking reference
+- Meet-the-kitchen chef cards, kitchen gallery, guest testimonials and an
+  FAQ accordion
+- SEO meta + OpenGraph/Twitter cards + Restaurant JSON-LD schema,
+  branded favicon/theme-color, skip link, focus-visible rings and
+  reduced-motion support
 - **AI Assistant chatbot** — floating chat with quick-question buttons; answers
-  menu, price, delivery, hours, address, booking, catering and more questions
+  menu, price, delivery, promo codes, hours, address, booking (including
+  cancel/change), delivery slots, catering, Wi-Fi and more questions
   from the live menu data, in English, Bangla and Roman Bangla. It can even
   add a dish to your order ("order kacchi")
 - Contact/message form (messages land in the admin inbox)
@@ -29,8 +41,10 @@ Open **`admin.html`** (or the "Admin" link in the website header).
 - Demo login — username: `admin`, password: `admin123`
 - Dashboard stats: menu items, orders, order value, reservations, unread messages
 - **Menu:** add / edit / delete dishes, mark sold out or available
-- **Orders:** view customer, items and total; change status
-  (New → Preparing → On the way → Delivered / Cancelled)
+- **Orders:** live search + status filter with result count; view customer,
+  items, delivery slot, promo and note; change status
+  (New → Preparing → On the way → Delivered / Cancelled);
+  **export all orders to CSV** for Excel/Google Sheets
 - **Reservations:** confirm / complete / cancel table bookings
 - **Messages:** inbox with New / Read / Replied status
 - **Settings:** announcement bar, opening hours, phone, address, delivery fee,

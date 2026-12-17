@@ -139,6 +139,7 @@ function initSite() {
   }));
   $("#menuSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
   $("#menuSort").addEventListener("change", e => { sortBy = e.target.value; renderMenu(); });
+  $("#printMenuBtn").addEventListener("click", () => window.print());
   $("#favToggle").addEventListener("click", e => {
     favOnly = !favOnly;
     e.currentTarget.classList.toggle("active", favOnly);

@@ -359,3 +359,18 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
 /* admin toolbar (order search + filter) */
 .admin-tools{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem}
 .admin-tools .search-box{width:min(380px,100%)}
+
+/* print-friendly menu (paper copy for the counter / family hall) */
+@media print{
+  body{background:#fff;color:#1c1206}
+  .announce,.site-head,.hero,.story,.chefs,.testimonials,#reserve,.faq,.visit,
+  .site-foot,.drawer,.scrim,.chat-fab,.chat-box,.toast,.modal-scrim,.skip-link,
+  .menu-tools,.fav-btn,.details-btn,.add-btn{display:none !important}
+  .section{padding:1rem 0}
+  .section-head p,.dish p{color:#444}
+  .menu-grid{grid-template-columns:1fr 1fr;gap:.8rem}
+  .dish{background:#fff;border:1px solid #ccc;break-inside:avoid;transform:none;box-shadow:none}
+  .dish h3{color:#1c1206}
+  .dish-price{color:#b3401e}
+  .reveal{opacity:1;transform:none}
+}
