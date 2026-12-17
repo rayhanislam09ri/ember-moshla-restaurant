@@ -409,7 +409,7 @@ function initChat(menu, settings, addToCart) {
   });
   $("#chatClose").addEventListener("click", () => { box.hidden = true; $("#chatFab").style.display = ""; });
 
-  const quick = ["🍛 Kacchi price?", "🛵 Delivery charge?", "🕚 Opening hours", "📅 Book a table", "📍 Address", "🎉 Party / catering"];
+  const quick = ["🍛 Kacchi price?", "🛵 Delivery charge?", "🎁 Promo code?", "🕚 Opening hours", "📅 Book a table", "📍 Address", "🎉 Party / catering"];
   $("#chatQuick").innerHTML = quick.map(q => `<button class="quick-chip" type="button">${q}</button>`).join("");
   $$("#chatQuick .quick-chip").forEach(c => c.addEventListener("click", () => ask(c.textContent)));
 
@@ -458,14 +458,26 @@ function initChat(menu, settings, addToCart) {
       return "Wa alaikum assalam! 😊 Ki khete chan ajke? Kacchi, kebab, naki table book korben?";
     if (has("thank", "dhonnobad", "ধন্যবাদ", "shukriya"))
       return "You're most welcome! 🔥 Aro kichu lagle bolben.";
+    if (has("promo", "coupon", "code", "প্রোমো", "কুপন", "voucher"))
+      return "🎁 Promo codes for the order drawer:\n• EMBER10 — 10% off (up to ৳200)\n• KACCHI50 — ৳50 off orders over ৳500\n• FREEDEL — free delivery\nCode-ta cart-e likhe Apply chap din!";
+    if (has("cancel", "change booking", "বাতিল", "পরিবর্তন") && has("book", "reserve", "table", "order", "বুকিং", "অর্ডার", "cancel", "বাতিল"))
+      return `↩️ Booking ba order cancel/change korte hole booking ref (RSV-…) ba order id (ORD-…) niye call korun: ${settings.phone}.\nTable amra booked time-er 15 minute porjonto dhore rakhi.`;
+    if (has("slot", "koto somoy", "koto khon", "how long", "delivery time", "কতক্ষণ", "কত সময়"))
+      return "⏱️ Home delivery average 35 minute. Checkout-e slot-o choose korte parben — ekhoni (ASAP), ba ajke 1–2 PM / 6–10 PM-er moddhe jekono ghonta.";
+    if (has("wifi", "wi-fi", "internet"))
+      return "📶 Hya, dine-in guest-der jonno free Wi-Fi ache. Password counter theke niye niben.";
+    if (has("favourite", "favorite", "pochondo", "পছন্দ"))
+      return "❤️ Menu-te prottek dish-er pashe 🤍 ache — chap dile favourite save hoye jabe. Pore “My favourites” filter diye shudhu pochonder khabar dekhte parben.";
+    if (has("sort", "sosta age", "dam onujayi", "সাজাও"))
+      return "↕️ Menu-r upore “Sort by” ache — dam kom theke beshi, beshi theke kom, ba naam onujayi sajate parben.";
     if (has("hour", "open", "close", "kokhon", "সময়", "খোলা", "কখন", "time"))
       return `🕚 We are open every day, ${settings.hours}.\nKacchi handi opens at 1 PM and 7 PM — ashle oi somoy ashle gorom paben!`;
-    if (has("address", "location", "kothay", "ঠিকানা", "কোথায়", "where", "map", "direction"))
-      return `📍 ${settings.address}\nNear Bank Colony, Savar. Parking in front, family hall upstairs.`;
+    if (has("address", "location", "kothay", "ঠিকানা", "কোথায়", "where", "map", "direction", "যাবো কিভাবে", "jabo kivabe"))
+      return `📍 ${settings.address}\nBank Colony road-e, Savar bus stand theke 5 minute. Samne parking, upore family hall. Ashulia/Hemayetpur thekeo delivery jay 🛵`;
     if (has("delivery", "deliver", "home", "charge", "fee", "ডেলিভারি", "বাসায়", "pathao", "পাঠাও"))
       return `🛵 Home delivery: Savar, Ashulia & Hemayetpur.\nCharge ${taka(settings.deliveryFee)} — FREE on orders over ${taka(settings.freeOver)}.\nAverage time 35 minutes, cash on delivery. Order from the menu above 👆`;
-    if (has("book", "reserve", "reservation", "table", "বুকিং", "টেবিল", "seat"))
-      return "📅 Table booking is easy — scroll to “Reserve a table”, choose date, time and guests.\nWe hold the table 15 minutes past your time. 10+ guests hole call korun: " + settings.phone;
+    if (has("book", "reserve", "reservation", "table", "বুকিং", "টেবিল", "seat", "রিজার্ভেশন"))
+      return "📅 Table booking is easy — scroll to “Reserve a table”, choose date (today to 30 days ahead), time, guests and occasion.\nWe hold the table 15 minutes past your time. 10+ guests hole family hall-er jonno call korun: " + settings.phone;
     if (has("menu", "ki ki", "কি কি", "item", "food", "khabar", "খাবার", "list")) {
       const byCat = {};
       menu.filter(m => m.available).forEach(m => (byCat[m.cat] ||= []).push(`${m.name} ${taka(m.price)}`));
