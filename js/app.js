@@ -342,20 +342,36 @@ function initSite() {
 
   /* ----- reservation ----- */
   const dateInput = $('#reserveForm [name="date"]');
-  dateInput.min = new Date().toISOString().slice(0, 10);
+  const today = new Date(), in30 = new Date(Date.now() + 30 * 864e5);
+  dateInput.min = today.toISOString().slice(0, 10);
+  dateInput.max = in30.toISOString().slice(0, 10); // bookings open 30 days ahead
   $("#reserveForm").addEventListener("submit", e => {
     e.preventDefault();
     const f = new FormData(e.target), msg = $("#reserveMsg");
-    const fail = t => { msg.textContent = t; msg.className = "form-msg wide err"; };
-    if (!String(f.get("name")).trim()) return fail("Please write your name.");
-    if (!validPhone(String(f.get("phone")))) return fail("Write a valid 11-digit mobile number (01XXXXXXXXX).");
-    if (!f.get("date") || !f.get("time") || !f.get("guests")) return fail("Please choose date, time and number of guests.");
+    const form = e.target;
+    $$(".field-error", form).forEach(el => el.classList.remove("field-error"));
+    const fail = (t, field) => {
+      msg.textContent = t; msg.className = "form-msg wide err";
+      if (field && form[field]) { form[field].classList.add("field-error"); form[field].focus(); }
+    };
+    if (String(f.get("name")).trim().length < 3) return fail("Please write your full name.", "name");
+    if (!validPhone(String(f.get("phone")))) return fail("Write a valid 11-digit mobile number (01XXXXXXXXX).", "phone");
+    if (!f.get("date")) return fail("Please choose a date.", "date");
+    if (f.get("date") < dateInput.min) return fail("That date has already passed — please pick today or later.", "date");
+    if (f.get("date") > dateInput.max) return fail("We take bookings up to 30 days ahead — please pick an earlier date.", "date");
+    if (!f.get("time")) return fail("Please choose a time.", "time");
+    const guests = Number(f.get("guests"));
+    if (!guests) return fail("Please choose the number of guests.", "guests");
+    if (guests > 10) return fail("For more than 10 guests, please call us so we can arrange the family hall.", "guests");
     const rsv = { id: uid("RSV"), name: f.get("name").trim(), phone: f.get("phone").trim(),
       date: f.get("date"), time: f.get("time"), guests: f.get("guests"),
+      occasion: f.get("occasion") || "",
       note: String(f.get("note") || "").trim(), status: "New" };
     const list = store.get("reservations", []); list.unshift(rsv); store.set("reservations", list);
     e.target.reset();
-    msg.textContent = `✅ Table requested for ${rsv.guests} guests on ${rsv.date} at ${rsv.time}. Booking ref ${rsv.id} — we will SMS ${rsv.phone} to confirm.`;
+    const niceDate = new Date(rsv.date + "T00:00:00").toLocaleDateString("en-GB",
+      { weekday: "long", day: "numeric", month: "long" });
+    msg.textContent = `✅ Table requested for ${rsv.guests} guests on ${niceDate} at ${rsv.time}${rsv.occasion ? " (" + rsv.occasion + ")" : ""}. Booking ref ${rsv.id} — we will SMS ${rsv.phone} to confirm.`;
     msg.className = "form-msg wide ok";
   });
 
