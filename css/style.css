@@ -339,3 +339,19 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
 .faq-list summary::after{content:"+";color:var(--copper-hot);font-size:1.4rem;line-height:1}
 .faq-list details[open] summary::after{content:"−"}
 .faq-list details p{color:var(--cream-dim);padding-bottom:1.2rem}
+
+/* chefs + gallery */
+.chef-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.3rem;max-width:1180px;margin:0 auto 2.2rem}
+.chef{background:var(--coal-2);border:1px solid var(--line);border-radius:var(--radius);padding:1.8rem;text-align:center;transition:.25s}
+.chef:hover{transform:translateY(-4px);border-color:rgba(217,130,43,.55);box-shadow:var(--shadow)}
+.chef-avatar{width:5.2rem;height:5.2rem;margin:0 auto 1rem;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;
+  background:radial-gradient(circle at 35% 30%,#4a3220,#241a12);border:1px solid rgba(217,130,43,.5)}
+.chef h3{font-family:var(--serif);margin-bottom:.5rem}
+.chef p{color:var(--muted);font-size:.95rem}
+.chef small{display:block;margin-top:.8rem;color:var(--copper-hot);font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;max-width:1180px;margin-inline:auto}
+.gallery figure{background:linear-gradient(160deg,var(--coal-3),var(--coal-2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:1.6rem 1rem;text-align:center;transition:.25s}
+.gallery figure:hover{transform:translateY(-4px) scale(1.02);border-color:rgba(217,130,43,.55)}
+.gallery span{font-size:2.8rem;display:block;margin-bottom:.5rem}
+.gallery figcaption{color:var(--cream-dim);font-weight:600;font-size:.9rem}
