@@ -308,14 +308,22 @@ function initSite() {
     e.preventDefault();
     const f = new FormData(e.target), msg = $("#checkoutMsg");
     const { lines, subtotal, fee, discount } = renderCart();
-    const fail = t => { msg.textContent = t; msg.className = "form-msg err"; };
+    const form = e.target;
+    $$(".field-error", form).forEach(el => el.classList.remove("field-error"));
+    const fail = (t, field) => {
+      msg.textContent = t; msg.className = "form-msg err";
+      if (field && form[field]) { form[field].classList.add("field-error"); form[field].focus(); }
+    };
     if (!lines.length) return fail("Add at least one item first.");
-    if (!String(f.get("name")).trim()) return fail("Please write your name.");
-    if (!validPhone(String(f.get("phone")))) return fail("Write a valid 11-digit mobile number (01XXXXXXXXX).");
-    if (!String(f.get("address")).trim()) return fail("Please write the delivery address.");
+    if (String(f.get("name")).trim().length < 3) return fail("Please write your full name.", "name");
+    if (!validPhone(String(f.get("phone")))) return fail("Write a valid 11-digit mobile number (01XXXXXXXXX).", "phone");
+    if (String(f.get("address")).trim().length < 10)
+      return fail("Please write a fuller delivery address (house, road, area).", "address");
+    if (!f.get("slot")) return fail("Please choose a delivery time slot.", "slot");
     const order = {
       id: uid("ORD"), name: f.get("name").trim(), phone: f.get("phone").trim(),
-      address: f.get("address").trim(),
+      address: f.get("address").trim(), slot: f.get("slot"),
+      note: String(f.get("note") || "").trim(),
       items: lines.map(l => ({ name: l.item.name, qty: l.qty, price: l.item.price })),
       total: subtotal - discount + fee, status: "New",
       promo: appliedPromo || "", discount,
@@ -324,10 +332,13 @@ function initSite() {
     const orders = store.get("orders", []); orders.unshift(order); store.set("orders", orders);
     cart.clear(); appliedPromo = null; $("#promoInput").value = ""; $("#promoMsg").textContent = "";
     renderCart(); e.target.reset();
-    msg.textContent = `✅ Order ${order.id} placed! Total ${taka(order.total)} (cash on delivery). We will call ${order.phone} to confirm.`;
+    msg.textContent = `✅ Order ${order.id} placed! Total ${taka(order.total)} (cash on delivery), delivery: ${order.slot}. We will call ${order.phone} to confirm.`;
     msg.className = "form-msg ok";
     toast("Order placed — thank you! 🎉");
   });
+
+  $$("#checkoutForm input, #checkoutForm textarea, #checkoutForm select").forEach(el =>
+    el.addEventListener("input", () => el.classList.remove("field-error")));
 
   /* ----- reservation ----- */
   const dateInput = $('#reserveForm [name="date"]');

@@ -315,3 +315,6 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
   background:linear-gradient(90deg,var(--copper),var(--copper-hot))}
 .free-del.done p{color:var(--ok)}
 .free-del.done .free-del-fill{background:linear-gradient(90deg,#5d8a4a,var(--ok))}
+
+/* invalid field highlight after failed validation */
+.field-error{border-color:var(--bad) !important;outline:2px solid rgba(226,109,90,.45)}

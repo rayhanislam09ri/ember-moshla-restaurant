@@ -226,6 +226,19 @@
     <label>Your name<input name="name" required placeholder="Name for the order"></label>
     <label>Mobile number<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label>Delivery address<textarea name="address" rows="2" required placeholder="House, road, area"></textarea></label>
+    <label>Delivery time
+      <select name="slot" required>
+        <option value="">Choose a slot</option>
+        <option>As soon as possible (~35 min)</option>
+        <option>Today, 1:00 – 2:00 PM</option>
+        <option>Today, 6:00 – 7:00 PM</option>
+        <option>Today, 7:00 – 8:00 PM</option>
+        <option>Today, 8:00 – 9:00 PM</option>
+        <option>Today, 9:00 – 10:00 PM</option>
+      </select>
+    </label>
+    <label>Order note <small>(optional — less spicy, extra onion…)</small>
+      <input name="note" placeholder="e.g. kom jhal, please"></label>
     <div class="promo-row">
       <input id="promoInput" placeholder="Promo code (try EMBER10)" aria-label="Promo code" autocomplete="off">
       <button class="btn btn-line" id="promoApply" type="button">Apply</button>
