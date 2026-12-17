@@ -215,6 +215,13 @@
     <button class="icon-btn" id="drawerClose" aria-label="Close order">✕</button>
   </div>
   <div class="drawer-items" id="drawerItems"></div>
+  <div class="free-del" id="freeDelBox">
+    <p id="freeDelText">Add ৳800 of food for FREE delivery 🛵</p>
+    <div class="free-del-track" role="progressbar" aria-label="Progress to free delivery"
+         aria-valuemin="0" aria-valuemax="800" aria-valuenow="0" id="freeDelTrack">
+      <div class="free-del-fill" id="freeDelFill"></div>
+    </div>
+  </div>
   <form id="checkoutForm" novalidate>
     <label>Your name<input name="name" required placeholder="Name for the order"></label>
     <label>Mobile number<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>

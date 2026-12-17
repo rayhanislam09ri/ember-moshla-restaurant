@@ -269,6 +269,14 @@ function initSite() {
     $("#discountTotal").textContent = "−" + taka(discount);
     $("#deliveryFee").textContent = subtotal && fee === 0 ? "FREE" : taka(fee);
     $("#grandTotal").textContent = taka(subtotal - discount + fee);
+    const pct = Math.min(100, Math.round(subtotal / settings.freeOver * 100));
+    $("#freeDelFill").style.width = pct + "%";
+    $("#freeDelTrack").setAttribute("aria-valuemax", settings.freeOver);
+    $("#freeDelTrack").setAttribute("aria-valuenow", Math.min(subtotal, settings.freeOver));
+    $("#freeDelBox").classList.toggle("done", subtotal >= settings.freeOver);
+    $("#freeDelText").textContent = subtotal >= settings.freeOver
+      ? "🎉 You unlocked FREE delivery!"
+      : `Add ${taka(settings.freeOver - subtotal)} more for FREE delivery 🛵`;
     $$("[data-inc]").forEach(b => b.onclick = () => { cart.set(b.dataset.inc, cart.get(b.dataset.inc) + 1); renderCart(); });
     $$("[data-dec]").forEach(b => b.onclick = () => {
       const q = cart.get(b.dataset.dec) - 1;
