@@ -272,3 +272,9 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
 /* menu sort control */
 .sort-box{display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--cream-dim)}
 .sort-box select{width:auto;border-radius:999px;padding:.5rem 1rem;font-weight:700}
+
+/* spicy / vegetarian badges */
+.dish-badges{display:flex;gap:.4rem;flex-wrap:wrap}
+.dish-badge{font-size:.7rem;font-weight:800;letter-spacing:.04em;padding:.15rem .6rem;border-radius:999px;border:1px solid}
+.dish-badge.spicy{color:#ff9d7a;border-color:rgba(226,109,90,.65);background:rgba(179,64,30,.16)}
+.dish-badge.veg{color:#a8d08d;border-color:rgba(127,176,105,.65);background:rgba(127,176,105,.13)}

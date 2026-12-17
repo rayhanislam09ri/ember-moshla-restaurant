@@ -15,7 +15,7 @@ const DEFAULT_MENU = [
     desc: "Sealed-handi kacchi with tender mutton, aloo and saffron rice. Served with borhani." },
   { id: "m2", name: "Chicken Biryani", cat: "Biryani", price: 280, oldPrice: 0, emoji: "🍗", tag: "", available: true,
     desc: "Dum-cooked chicken layered with basmati, fried onion and mint." },
-  { id: "m3", name: "Beef Tehari", cat: "Biryani", price: 320, oldPrice: 0, emoji: "🥘", tag: "", available: true,
+  { id: "m3", name: "Beef Tehari", cat: "Biryani", price: 320, oldPrice: 0, emoji: "🥘", tag: "", available: true, spicy: true,
     desc: "Old-Dhaka style tehari, mustard-oil tempering, green chilli kick." },
   { id: "m4", name: "Beef Sheek Kebab (4 pc)", cat: "Kebab & Grill", price: 340, oldPrice: 0, emoji: "🍢", tag: "Charcoal", available: true,
     desc: "Hand-minced beef, raw papaya and garam moshla, grilled over real charcoal." },
@@ -23,21 +23,21 @@ const DEFAULT_MENU = [
     desc: "Overnight-marinated tikka, basted with mustard oil, served with naan." },
   { id: "m6", name: "Mutton Boti Kebab", cat: "Kebab & Grill", price: 460, oldPrice: 0, emoji: "🥩", tag: "Chef's pick", available: true,
     desc: "Charred mutton cubes with onion, capsicum and lemon." },
-  { id: "m7", name: "Beef Kala Bhuna", cat: "Curries", price: 380, oldPrice: 0, emoji: "🍲", tag: "Spicy", available: true,
+  { id: "m7", name: "Beef Kala Bhuna", cat: "Curries", price: 380, oldPrice: 0, emoji: "🍲", tag: "Spicy", available: true, spicy: true,
     desc: "Slow-darkened beef curry, Chittagong style. Best with plain rice or naan." },
   { id: "m8", name: "Chicken Roast (Quarter)", cat: "Curries", price: 300, oldPrice: 0, emoji: "🍗", tag: "", available: true,
     desc: "Biye-bari style roast in a rich onion-yoghurt gravy." },
-  { id: "m9", name: "Dal Makhani & Mixed Veg", cat: "Curries", price: 220, oldPrice: 0, emoji: "🥦", tag: "Vegetarian", available: true,
+  { id: "m9", name: "Dal Makhani & Mixed Veg", cat: "Curries", price: 220, oldPrice: 0, emoji: "🥦", tag: "Vegetarian", available: true, veg: true,
     desc: "Black dal simmered overnight with seasonal vegetables." },
-  { id: "m10", name: "Butter Naan", cat: "Breads & Rice", price: 60, oldPrice: 0, emoji: "🫓", tag: "", available: true,
+  { id: "m10", name: "Butter Naan", cat: "Breads & Rice", price: 60, oldPrice: 0, emoji: "🫓", tag: "", available: true, veg: true,
     desc: "Tandoor naan brushed with butter and kalonji." },
-  { id: "m11", name: "Plain Polao", cat: "Breads & Rice", price: 150, oldPrice: 0, emoji: "🍚", tag: "", available: true,
+  { id: "m11", name: "Plain Polao", cat: "Breads & Rice", price: 150, oldPrice: 0, emoji: "🍚", tag: "", available: true, veg: true,
     desc: "Ghee polao with beresta — the roast's best friend." },
-  { id: "m12", name: "Borhani (Glass)", cat: "Drinks & Dessert", price: 90, oldPrice: 0, emoji: "🥛", tag: "", available: true,
+  { id: "m12", name: "Borhani (Glass)", cat: "Drinks & Dessert", price: 90, oldPrice: 0, emoji: "🥛", tag: "", available: true, veg: true,
     desc: "Spiced yoghurt drink, whisked fresh in small batches." },
-  { id: "m13", name: "Sweet Lassi", cat: "Drinks & Dessert", price: 120, oldPrice: 0, emoji: "🥤", tag: "", available: true,
+  { id: "m13", name: "Sweet Lassi", cat: "Drinks & Dessert", price: 120, oldPrice: 0, emoji: "🥤", tag: "", available: true, veg: true,
     desc: "Thick curd lassi with a malai top." },
-  { id: "m14", name: "Firni (Clay Pot)", cat: "Drinks & Dessert", price: 110, oldPrice: 130, emoji: "🍮", tag: "", available: true,
+  { id: "m14", name: "Firni (Clay Pot)", cat: "Drinks & Dessert", price: 110, oldPrice: 130, emoji: "🍮", tag: "", available: true, veg: true,
     desc: "Slow-set rice firni in a clay pot, pistachio on top." },
   { id: "m15", name: "Jali Kebab (2 pc)", cat: "Kebab & Grill", price: 180, oldPrice: 0, emoji: "🧆", tag: "", available: false,
     desc: "Lacy-egg wrapped beef kebab. Back on the grill this weekend." },
@@ -87,6 +87,10 @@ seed();
 const getMenu = () => store.get("menu", DEFAULT_MENU);
 const getSettings = () => ({ ...DEFAULT_SETTINGS, ...store.get("settings", {}) });
 
+/* taste helpers — explicit flags win, keywords are the fallback for admin-added dishes */
+const isSpicy = m => m.spicy ?? /spicy|chilli|kala bhuna|tehari/i.test(m.name + " " + m.tag + " " + m.desc);
+const isVeg = m => m.veg ?? /vegetarian|dal|mixed veg|naan|polao|borhani|lassi|firni/i.test(m.name + " " + m.tag);
+
 /* ================= WEBSITE ================= */
 if ($("#menuGrid")) initSite();
 
@@ -115,7 +119,7 @@ function initSite() {
   $$(".reveal").forEach(el => io.observe(el));
 
   /* ----- menu ----- */
-  let activeCat = "All", query = "", sortBy = "featured";
+  let activeCat = "All", query = "", sortBy = "featured", diet = "all";
   const menu = getMenu();
   const cats = ["All", ...new Set(menu.map(m => m.cat))];
   $("#chipRow").innerHTML = cats.map(c =>
@@ -127,11 +131,17 @@ function initSite() {
   }));
   $("#menuSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
   $("#menuSort").addEventListener("change", e => { sortBy = e.target.value; renderMenu(); });
+  $$("#dietRow .chip").forEach(chip => chip.addEventListener("click", () => {
+    diet = chip.dataset.diet;
+    $$("#dietRow .chip").forEach(c => c.classList.toggle("active", c === chip));
+    renderMenu();
+  }));
 
   function renderMenu() {
     const list = menu.filter(m =>
       (activeCat === "All" || m.cat === activeCat) &&
-      (!query || (m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(query)));
+      (!query || (m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(query)) &&
+      (diet === "all" || (diet === "spicy" ? isSpicy(m) : isVeg(m))));
     if (sortBy === "price-low") list.sort((a, b) => a.price - b.price);
     else if (sortBy === "price-high") list.sort((a, b) => b.price - a.price);
     else if (sortBy === "name") list.sort((a, b) => a.name.localeCompare(b.name));
@@ -140,6 +150,7 @@ function initSite() {
         <div class="dish-top"><span class="dish-emoji">${esc(m.emoji || "🍽️")}</span>
           ${m.tag ? `<span class="dish-tag">${esc(m.tag)}</span>` : ""}</div>
         <h3>${esc(m.name)}</h3>
+        ${(isSpicy(m) || isVeg(m)) ? `<div class="dish-badges">${isSpicy(m) ? '<span class="dish-badge spicy">🌶️ Spicy</span>' : ""}${isVeg(m) ? '<span class="dish-badge veg">🥦 Vegetarian</span>' : ""}</div>` : ""}
         <p>${esc(m.desc)}</p>
         <div class="dish-foot">
           <span class="dish-price">${m.oldPrice > m.price ? `<s>${taka(m.oldPrice)}</s>` : ""}${taka(m.price)}</span>
