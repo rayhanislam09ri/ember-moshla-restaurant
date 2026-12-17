@@ -293,3 +293,10 @@ select.status-select{width:auto;padding:.35rem .6rem;border-radius:999px;font-si
   padding:.5rem 1rem;font-weight:700}
 .details-btn:hover{border-color:var(--copper);color:var(--copper-hot)}
 .dish-actions{display:flex;gap:.5rem;align-items:center}
+
+/* favourite dishes */
+.fav-btn{position:absolute;top:.9rem;right:.9rem;background:var(--coal-3);border:1px solid var(--line);
+  width:2.3rem;height:2.3rem;border-radius:50%;font-size:1.05rem;line-height:1;transition:.2s;z-index:2}
+.fav-btn:hover{transform:scale(1.12);border-color:var(--ember)}
+.fav-btn.on{background:rgba(179,64,30,.25);border-color:var(--ember)}
+.dish-top{padding-right:2.6rem}

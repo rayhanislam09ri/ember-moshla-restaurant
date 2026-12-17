@@ -119,7 +119,8 @@ function initSite() {
   $$(".reveal").forEach(el => io.observe(el));
 
   /* ----- menu ----- */
-  let activeCat = "All", query = "", sortBy = "featured", diet = "all";
+  let activeCat = "All", query = "", sortBy = "featured", diet = "all", favOnly = false;
+  const favourites = new Set(store.get("favourites", []));
   const menu = getMenu();
   const cats = ["All", ...new Set(menu.map(m => m.cat))];
   $("#chipRow").innerHTML = cats.map(c =>
@@ -131,6 +132,12 @@ function initSite() {
   }));
   $("#menuSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
   $("#menuSort").addEventListener("change", e => { sortBy = e.target.value; renderMenu(); });
+  $("#favToggle").addEventListener("click", e => {
+    favOnly = !favOnly;
+    e.currentTarget.classList.toggle("active", favOnly);
+    e.currentTarget.setAttribute("aria-pressed", String(favOnly));
+    renderMenu();
+  });
   $$("#dietRow .chip").forEach(chip => chip.addEventListener("click", () => {
     diet = chip.dataset.diet;
     $$("#dietRow .chip").forEach(c => c.classList.toggle("active", c === chip));
@@ -141,12 +148,15 @@ function initSite() {
     const list = menu.filter(m =>
       (activeCat === "All" || m.cat === activeCat) &&
       (!query || (m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(query)) &&
-      (diet === "all" || (diet === "spicy" ? isSpicy(m) : isVeg(m))));
+      (diet === "all" || (diet === "spicy" ? isSpicy(m) : isVeg(m))) &&
+      (!favOnly || favourites.has(m.id)));
     if (sortBy === "price-low") list.sort((a, b) => a.price - b.price);
     else if (sortBy === "price-high") list.sort((a, b) => b.price - a.price);
     else if (sortBy === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     $("#menuGrid").innerHTML = list.map(m => `
       <article class="dish${m.available ? "" : " sold-out"}">
+        <button class="fav-btn${favourites.has(m.id) ? " on" : ""}" data-fav="${esc(m.id)}"
+          aria-pressed="${favourites.has(m.id)}" aria-label="Save ${esc(m.name)} as favourite">${favourites.has(m.id) ? "❤️" : "🤍"}</button>
         <div class="dish-top"><span class="dish-emoji">${esc(m.emoji || "🍽️")}</span>
           ${m.tag ? `<span class="dish-tag">${esc(m.tag)}</span>` : ""}</div>
         <h3>${esc(m.name)}</h3>
@@ -162,8 +172,18 @@ function initSite() {
         </div>
       </article>`).join("");
     $("#menuEmpty").hidden = list.length > 0;
+    if (!list.length) $("#menuEmpty").textContent = favOnly && !favourites.size
+      ? "No favourites yet — tap the 🤍 on any dish to save it here."
+      : "Nothing matches that search. Try “kacchi” or clear the filter.";
     $$("[data-add]").forEach(b => b.addEventListener("click", () => addToCart(b.dataset.add)));
     $$("[data-details]").forEach(b => b.addEventListener("click", () => openDishModal(b.dataset.details)));
+    $$("[data-fav]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.fav, item = menu.find(m => m.id === id);
+      if (favourites.has(id)) { favourites.delete(id); toast(item.name + " removed from favourites"); }
+      else { favourites.add(id); toast(item.name + " saved to favourites ❤️"); }
+      store.set("favourites", [...favourites]);
+      renderMenu();
+    }));
   }
   renderMenu();
 
